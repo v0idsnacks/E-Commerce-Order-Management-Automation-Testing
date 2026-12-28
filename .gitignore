@@ -1,0 +1,24 @@
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local environment & secrets (never commit DB passwords)
+.env
+application-local.properties
+application-local.yml
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
