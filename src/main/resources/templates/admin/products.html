@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Products - E-Commerce OMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h1 id="page-title" style="margin:0;">Manage Products</h1>
+        <a id="admin-add-product" class="btn" th:href="@{/admin/products/new}">+ Add Product</a>
+    </div>
+
+    <div th:if="${param.created}" id="msg-created" class="alert alert-success">Product created.</div>
+    <div th:if="${param.updated}" id="msg-updated" class="alert alert-success">Product updated.</div>
+    <div th:if="${param.deleted}" id="msg-deleted" class="alert alert-success">Product deactivated.</div>
+
+    <table class="table" id="admin-products-table">
+        <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${productPage.content}" th:id="${'admin-product-row-' + p.id}">
+            <td th:text="${p.sku}">SKU</td>
+            <td th:text="${p.name}">Name</td>
+            <td th:text="${p.category}">Category</td>
+            <td th:text="${'₹' + p.price}">₹0.00</td>
+            <td th:text="${p.stockQuantity}">0</td>
+            <td th:text="${p.active ? 'Yes' : 'No'}">Yes</td>
+            <td style="display:flex; gap:0.4rem;">
+                <a class="btn btn-secondary btn-sm" th:id="${'edit-product-' + p.id}"
+                   th:href="@{/admin/products/{id}/edit(id=${p.id})}">Edit</a>
+                <form th:if="${p.active}" th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-danger btn-sm" th:id="${'delete-product-' + p.id}">Deactivate</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

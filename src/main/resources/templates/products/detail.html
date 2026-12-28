@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.name + ' - E-Commerce OMS'}">Product Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <section class="card card-wide" id="product-detail">
+        <div class="muted" id="detail-meta" th:text="${product.category + ' · SKU: ' + product.sku}">Category</div>
+        <h1 id="detail-name" th:text="${product.name}">Product Name</h1>
+        <div id="detail-price" class="product-price" th:text="${'₹' + product.price}">₹0.00</div>
+        <p id="detail-description" th:text="${product.description != null ? product.description : 'No description provided.'}">Description</p>
+        <p>
+            Status:
+            <span id="detail-stock" th:if="${product.inStock}" class="badge badge-ok"
+                  th:text="${'In stock: ' + product.stockQuantity + ' units'}">In stock</span>
+            <span id="detail-stock" th:if="${!product.inStock}" class="badge badge-out">Out of stock</span>
+        </p>
+        <a id="back-to-products" class="btn btn-secondary" th:href="@{/products}">Back to Products</a>
+    </section>
+</main>
+</body>
+</html>
