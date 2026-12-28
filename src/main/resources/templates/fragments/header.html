@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar" class="topbar" id="navbar">
+    <a class="brand" id="nav-brand" th:href="@{/home}">E-Commerce OMS</a>
+    <nav class="nav-links">
+        <a id="nav-home" th:href="@{/home}">Home</a>
+        <a id="nav-products" th:href="@{/products}">Products</a>
+        <a id="nav-admin-products" th:if="${#authorization.expression('hasRole(''ADMIN'')')}" th:href="@{/admin/products}">Manage Products</a>
+        <a id="nav-login" th:if="${#authorization.expression('isAnonymous()')}" th:href="@{/login}">Login</a>
+        <a id="nav-register" th:if="${#authorization.expression('isAnonymous()')}" th:href="@{/register}">Register</a>
+        <a id="nav-logout" th:if="${#authorization.expression('isAuthenticated()')}" th:href="@{/logout}">Logout</a>
+    </nav>
+</header>
+</body>
+</html>

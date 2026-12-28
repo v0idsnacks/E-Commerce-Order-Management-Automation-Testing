@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - E-Commerce OMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <section class="card card-wide" id="home-panel">
+        <h1 id="page-title">E-Commerce Order Management System</h1>
+
+        <div th:if="${currentUser != null}" id="welcome-box" class="alert alert-success">
+            Welcome, <strong id="current-user-name" th:text="${currentUser.fullName}">User</strong>
+            (<span id="current-user-email" th:text="${currentUser.email}">email</span>) —
+            Role: <strong id="current-user-role" th:text="${currentUser.role}">CUSTOMER</strong>
+        </div>
+
+        <p th:if="${currentUser == null}" id="guest-message" class="muted">
+            You are browsing as a guest. Please register or log in to manage your account.
+        </p>
+
+        <div th:if="${currentUser == null}" style="margin-top: 1rem;">
+            <a id="cta-login" class="btn" th:href="@{/login}">Login</a>
+            <a id="cta-register" class="btn btn-secondary" th:href="@{/register}">Create Account</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
