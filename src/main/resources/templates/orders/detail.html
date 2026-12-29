@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${detail.order.orderNumber + ' - Loom & Leaf'}">Order Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+        <h1 id="page-title" style="margin:0;" th:text="${'Order ' + detail.order.orderNumber}">Order</h1>
+        <span class="badge badge-ok" id="order-detail-status" style="font-size:0.9rem; padding:0.35rem 0.85rem;"
+              th:text="${detail.order.status}">CONFIRMED</span>
+    </div>
+
+    <div th:if="${successMessage}" id="order-action-success" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" id="order-action-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card card-wide">
+        <h2>Items</h2>
+        <table class="table" id="order-items-table">
+            <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Line Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${detail.order.items}">
+                <td th:text="${item.productName}">Product</td>
+                <td th:text="${'₹' + item.unitPrice}">₹0.00</td>
+                <td th:text="${item.quantity}">1</td>
+                <td th:text="${'₹' + item.lineTotal}">₹0.00</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top:1.25rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+            <div>
+                <p class="muted" style="margin:0.2rem 0;">Shipping Address</p>
+                <p id="order-shipping" style="margin:0;" th:text="${detail.order.shippingAddress}">Address</p>
+            </div>
+            <div>
+                <p style="margin:0.2rem 0;">Subtotal: <strong th:text="${'₹' + detail.order.subtotalAmount}">₹0.00</strong></p>
+                <p style="margin:0.2rem 0;">Discount: <strong th:text="${'- ₹' + detail.order.discountAmount}">- ₹0.00</strong></p>
+                <p style="margin:0.2rem 0;">Delivery: <strong th:text="${'₹' + detail.order.deliveryFee}">₹0.00</strong></p>
+                <p style="margin:0.35rem 0; font-size:1.1rem;">Total: <strong id="order-total" th:text="${'₹' + detail.order.totalAmount}">₹0.00</strong></p>
+            </div>
+        </div>
+
+        <div style="margin-top:1.25rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <form th:if="${detail.canCancel}" id="cancel-order-form"
+                  th:action="@{/orders/{id}/cancel(id=${detail.order.id})}" method="post">
+                <button id="cancel-order-btn" type="submit" class="btn btn-danger">Cancel Order</button>
+            </form>
+            <a id="back-to-orders" class="btn btn-secondary" th:href="@{/orders}">&larr; Back to My Orders</a>
+        </div>
+    </section>
+
+    <section class="card card-wide" id="return-section" th:if="${detail.canRequestReturn}">
+        <h2>Request Return (Within 7 Days of Delivery)</h2>
+        <form id="return-request-form" th:action="@{/orders/{id}/return(id=${detail.order.id})}" method="post">
+            <div class="form-group">
+                <label for="return-reason">Reason for return</label>
+                <textarea id="return-reason" name="reason" rows="2" required placeholder="Damaged item, wrong size..."></textarea>
+            </div>
+            <button id="submit-return-btn" type="submit" class="btn">Submit Return Request</button>
+        </form>
+    </section>
+
+    <section class="card card-wide" id="tracking-section">
+        <h2>Tracking Timeline</h2>
+        <p class="muted" th:if="${detail.trackingHistory.empty}">No tracking updates yet.</p>
+        <table class="table" th:if="${!detail.trackingHistory.empty}" id="tracking-table">
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Note</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${detail.trackingHistory}">
+                <td class="muted" th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, HH:mm')}">Time</td>
+                <td><strong th:text="${h.toStatus}">STATUS</strong></td>
+                <td th:text="${h.note}">Note</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card card-wide" id="returns-history-section" th:if="${!detail.returns.empty}">
+        <h2>Returns &amp; Refunds</h2>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Status</th>
+                <th>Refund Amount</th>
+                <th>Reason</th>
+                <th>Requested</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${detail.returns}">
+                <td><span class="badge badge-ok" th:text="${r.status}">REQUESTED</span></td>
+                <td th:text="${'₹' + r.refundAmount}">₹0.00</td>
+                <td th:text="${r.reason}">Reason</td>
+                <td class="muted" th:text="${#temporals.format(r.requestedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <h1 id="page-title">My Orders</h1>
+
+    <div id="orders-empty" class="card card-wide" th:if="${orders.empty}">
+        <p class="muted">You haven't placed any orders yet.</p>
+        <a id="orders-browse" class="btn" th:href="@{/products}">Start Shopping</a>
+    </div>
+
+    <table class="table" id="orders-table" th:if="${!orders.empty}">
+        <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${orders}" th:id="${'order-row-' + o.id}">
+            <td><strong th:text="${o.orderNumber}">ORD-XXXX</strong></td>
+            <td class="muted" th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+            <td><span class="badge badge-ok" th:id="${'order-status-' + o.id}" th:text="${o.status}">CONFIRMED</span></td>
+            <td th:text="${o.items.size()}">0</td>
+            <td th:text="${'₹' + o.totalAmount}">₹0.00</td>
+            <td>
+                <a class="btn btn-sm" th:id="${'view-order-' + o.id}" th:href="@{/orders/{id}(id=${o.id})}">Track / Details</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
