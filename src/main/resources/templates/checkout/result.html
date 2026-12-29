@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Result - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <section class="card card-wide" id="checkout-result">
+        <h1 id="page-title">Order Summary</h1>
+
+        <div th:if="${order.status == 'CONFIRMED'}" id="order-success-banner" class="alert alert-success">
+            Order confirmed! Stock has been updated.
+        </div>
+        <div th:if="${order.status == 'PAYMENT_FAILED'}" id="order-failed-banner" class="alert alert-error">
+            Payment failed. Order was NOT confirmed and stock was NOT deducted.
+        </div>
+        <div th:if="${order.status == 'PENDING_PAYMENT'}" id="order-pending-banner" class="alert" style="background:#fef9c3; color:#854d0e; border:1px solid #fde047;">
+            Payment is pending confirmation.
+        </div>
+
+        <p>Order Number: <strong id="result-order-number" th:text="${order.orderNumber}">ORD-XXXX</strong></p>
+        <p>Status: <strong id="result-order-status" th:text="${order.status}">CONFIRMED</strong></p>
+        <p>Total Amount: <strong id="result-order-total" th:text="${'₹' + order.totalAmount}">₹0.00</strong></p>
+        <p th:if="${order.latestPayment != null}">
+            Payment Status: <strong id="result-payment-status" th:text="${order.latestPayment.status}">SUCCESS</strong>
+            (<span th:text="${order.latestPayment.transactionRef}">TXN</span>)
+        </p>
+
+        <div style="margin-top:1.25rem; display:flex; gap:0.75rem;">
+            <a id="result-view-orders" class="btn" th:href="@{/orders}">My Orders</a>
+            <a id="result-continue" class="btn btn-secondary" th:href="@{/products}">Continue Shopping</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

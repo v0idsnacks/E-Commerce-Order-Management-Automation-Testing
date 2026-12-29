@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <section class="card card-wide">
+        <h1 id="page-title">Checkout</h1>
+
+        <div th:if="${errorMessage}" id="checkout-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div style="margin-bottom:1.25rem; padding:0.75rem; background:#f9fafb; border-radius:8px;">
+            <p style="margin:0.2rem 0;">Items: <strong id="checkout-item-count" th:text="${cart.totalItems}">0</strong></p>
+            <p style="margin:0.2rem 0;">Subtotal: <strong id="checkout-subtotal" th:text="${'₹' + cart.subtotal}">₹0.00</strong></p>
+            <p style="margin:0.2rem 0;">Discount: <strong id="checkout-discount" th:text="${'- ₹' + cart.discountAmount}">- ₹0.00</strong></p>
+            <p style="margin:0.2rem 0;">Delivery: <strong id="checkout-delivery" th:text="${cart.deliveryFee.compareTo(T(java.math.BigDecimal).ZERO) == 0 ? 'FREE' : '₹' + cart.deliveryFee}">₹0.00</strong></p>
+            <p style="margin:0.4rem 0 0; font-size:1.15rem;">Total Payable: <strong id="checkout-total" th:text="${'₹' + cart.totalAmount}">₹0.00</strong></p>
+        </div>
+
+        <form id="checkout-form" th:action="@{/checkout}" th:object="${checkoutRequest}" method="post">
+            <input type="hidden" id="checkout-idempotency-key" th:field="*{idempotencyKey}">
+
+            <div class="form-group">
+                <label for="shipping-address">Shipping Address</label>
+                <textarea id="shipping-address" rows="3" th:field="*{shippingAddress}" required></textarea>
+                <div class="field-error" th:if="${#fields.hasErrors('shippingAddress')}" th:errors="*{shippingAddress}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="payment-method">Payment Method</label>
+                <select id="payment-method" th:field="*{paymentMethod}">
+                    <option value="UPI">UPI</option>
+                    <option value="CARD">Card</option>
+                    <option value="NET_BANKING">Net Banking</option>
+                    <option value="COD">Cash on Delivery</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment-outcome">Simulated Payment Result (for testing)</label>
+                <select id="payment-outcome" th:field="*{paymentOutcome}">
+                    <option value="SUCCESS">SUCCESS (Confirm order &amp; deduct stock)</option>
+                    <option value="FAILURE">FAILURE (Mark PAYMENT_FAILED, keep stock)</option>
+                    <option value="PENDING">PENDING (Await callback)</option>
+                </select>
+            </div>
+
+            <button id="place-order-btn" type="submit" class="btn">Place Order &amp; Pay</button>
+            <a id="back-to-cart" class="btn btn-secondary" th:href="@{/cart}">Back to Cart</a>
+        </form>
+    </section>
+</main>
+</body>
+</html>
