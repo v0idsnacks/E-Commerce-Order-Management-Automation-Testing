@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${product.name + ' - E-Commerce OMS'}">Product Details</title>
+    <title th:text="${product.name + ' - Loom & Leaf'}">Product Details</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -10,17 +10,46 @@
 
 <main class="container">
     <section class="card card-wide" id="product-detail">
-        <div class="muted" id="detail-meta" th:text="${product.category + ' · SKU: ' + product.sku}">Category</div>
-        <h1 id="detail-name" th:text="${product.name}">Product Name</h1>
-        <div id="detail-price" class="product-price" th:text="${'₹' + product.price}">₹0.00</div>
-        <p id="detail-description" th:text="${product.description != null ? product.description : 'No description provided.'}">Description</p>
-        <p>
-            Status:
-            <span id="detail-stock" th:if="${product.inStock}" class="badge badge-ok"
-                  th:text="${'In stock: ' + product.stockQuantity + ' units'}">In stock</span>
-            <span id="detail-stock" th:if="${!product.inStock}" class="badge badge-out">Out of stock</span>
-        </p>
-        <a id="back-to-products" class="btn btn-secondary" th:href="@{/products}">Back to Products</a>
+        <div class="detail-layout">
+            <div class="detail-image-wrap">
+                <img id="detail-image"
+                     th:src="${@productImages.urlFor(product.sku)}"
+                     th:alt="${product.name}"
+                     onerror="this.src='/images/products/default.svg'">
+            </div>
+            <div>
+                <div class="product-category" id="detail-meta" th:text="${product.category + ' · SKU: ' + product.sku}">Category</div>
+                <h1 id="detail-name" style="margin-top:0.35rem;" th:text="${product.name}">Product Name</h1>
+                <div id="detail-price" class="product-price" style="font-size:1.55rem; margin-bottom:0.75rem;" th:text="${'₹' + product.price}">₹0.00</div>
+                <p id="detail-description" class="muted" style="font-size:0.98rem;" th:text="${product.description != null ? product.description : 'No description provided.'}">Description</p>
+
+                <div th:if="${successMessage}" id="detail-success" class="alert alert-success" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" id="detail-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+                <p>
+                    Availability:
+                    <span id="detail-stock" th:if="${product.inStock}" class="badge badge-ok"
+                          th:text="${'In stock: ' + product.stockQuantity + ' units'}">In stock</span>
+                    <span id="detail-stock" th:if="${!product.inStock}" class="badge badge-out">Out of stock</span>
+                </p>
+
+                <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin:1.25rem 0;">
+                    <form th:if="${product.inStock}" id="add-to-cart-form" th:action="@{/cart/add}" method="post"
+                          style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <label for="add-cart-qty" style="margin:0;">Qty</label>
+                        <input id="add-cart-qty" name="quantity" type="number" min="1" max="10" value="1" style="width:76px;">
+                        <button id="add-to-cart-btn" type="submit" class="btn">Add to Cart</button>
+                    </form>
+
+                    <form id="add-to-wishlist-form" th:action="@{/wishlist/{id}/add(id=${product.id})}" method="post">
+                        <button id="add-to-wishlist-btn" type="submit" class="btn btn-secondary">Save to Wishlist</button>
+                    </form>
+                </div>
+
+                <a id="back-to-products" class="btn btn-secondary btn-sm" th:href="@{/products}">&larr; Back to Products</a>
+            </div>
+        </div>
     </section>
 </main>
 </body>

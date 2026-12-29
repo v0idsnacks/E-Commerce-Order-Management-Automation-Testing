@@ -2,29 +2,62 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Home - E-Commerce OMS</title>
+    <title>Home - Loom &amp; Leaf</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: navbar}"></div>
 
 <main class="container">
-    <section class="card card-wide" id="home-panel">
-        <h1 id="page-title">E-Commerce Order Management System</h1>
+    <section class="hero" id="home-panel">
+        <div>
+            <span class="hero-eyebrow">Curated Everyday Essentials</span>
+            <h1 id="page-title">Calm design, thoughtful commerce.</h1>
+            <p class="muted" style="font-size:1rem; max-width:460px; margin-bottom:1.3rem;">
+                A clean Spring Boot &amp; MySQL storefront built for effortless shopping and end-to-end test automation.
+            </p>
 
-        <div th:if="${currentUser != null}" id="welcome-box" class="alert alert-success">
-            Welcome, <strong id="current-user-name" th:text="${currentUser.fullName}">User</strong>
-            (<span id="current-user-email" th:text="${currentUser.email}">email</span>) —
-            Role: <strong id="current-user-role" th:text="${currentUser.role}">CUSTOMER</strong>
+            <div th:if="${currentUser != null}" id="welcome-box" class="alert alert-success">
+                Welcome back, <strong id="current-user-name" th:text="${currentUser.fullName}">User</strong>
+                (<span id="current-user-email" th:text="${currentUser.email}">email</span>) —
+                <strong id="current-user-role" th:text="${currentUser.role}">CUSTOMER</strong>
+            </div>
+
+            <p th:if="${currentUser == null}" id="guest-message" class="muted" style="margin-bottom:1rem;">
+                Browsing as a guest. Sign in to save your wishlist, apply coupons, and place orders.
+            </p>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <a id="cta-browse" class="btn" th:href="@{/products}">Explore Collection</a>
+                <a th:if="${currentUser == null}" id="cta-login" class="btn btn-secondary" th:href="@{/login}">Sign In</a>
+                <a th:if="${currentUser == null}" id="cta-register" class="btn btn-secondary" th:href="@{/register}">Create Account</a>
+            </div>
         </div>
 
-        <p th:if="${currentUser == null}" id="guest-message" class="muted">
-            You are browsing as a guest. Please register or log in to manage your account.
-        </p>
+        <div class="hero-visual">
+            <img src="/images/products/ELEC-004.jpg" alt="Noise Cancelling Earbuds" onerror="this.src='/images/products/default.svg'">
+            <img src="/images/products/HOME-001.jpg" alt="Insulated Steel Bottle" onerror="this.src='/images/products/default.svg'">
+            <img src="/images/products/ELEC-002.jpg" alt="Mechanical Keyboard" onerror="this.src='/images/products/default.svg'">
+            <img src="/images/products/HOME-002.jpg" alt="LED Desk Lamp" onerror="this.src='/images/products/default.svg'">
+        </div>
+    </section>
 
-        <div th:if="${currentUser == null}" style="margin-top: 1rem;">
-            <a id="cta-login" class="btn" th:href="@{/login}">Login</a>
-            <a id="cta-register" class="btn btn-secondary" th:href="@{/register}">Create Account</a>
+    <section class="features-row">
+        <div class="feature-tile">
+            <h3>Free Delivery</h3>
+            <p class="muted" style="margin:0;">Complimentary shipping on orders above ₹2,000.</p>
+        </div>
+        <div class="feature-tile">
+            <h3>SAVE10 Coupon</h3>
+            <p class="muted" style="margin:0;">Enjoy 10% off your order, up to ₹500.</p>
+        </div>
+        <div class="feature-tile">
+            <h3>7-Day Returns</h3>
+            <p class="muted" style="margin:0;">Simple return window from the moment of delivery.</p>
+        </div>
+        <div class="feature-tile">
+            <h3>Safe Inventory</h3>
+            <p class="muted" style="margin:0;">Transactional row locking guarantees zero overselling.</p>
         </div>
     </section>
 </main>

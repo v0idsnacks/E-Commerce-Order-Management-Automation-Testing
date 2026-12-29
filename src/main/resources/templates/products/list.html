@@ -2,14 +2,20 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Products - E-Commerce OMS</title>
+    <title>Products - Loom &amp; Leaf</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: navbar}"></div>
 
 <main class="container">
-    <h1 id="page-title">Products</h1>
+    <div style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; margin-bottom:1.25rem;">
+        <div>
+            <span class="hero-eyebrow" style="margin-bottom:0.4rem;">The Collection</span>
+            <h1 id="page-title" style="margin-bottom:0;">Products</h1>
+        </div>
+        <span class="muted" th:text="${productPage.totalElements + ' curated items'}">0 items</span>
+    </div>
 
     <form id="product-filter-form" class="filter-bar" th:action="@{/products}" method="get">
         <div>
@@ -45,12 +51,12 @@
             </select>
         </div>
         <div>
-            <label>
+            <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
                 <input id="filter-in-stock" name="inStock" type="checkbox" value="true" th:checked="${inStock}">
                 In Stock Only
             </label>
         </div>
-        <div>
+        <div style="display:flex; gap:0.45rem;">
             <button id="filter-submit" type="submit" class="btn">Apply</button>
             <a id="filter-reset" class="btn btn-secondary" th:href="@{/products}">Reset</a>
         </div>
@@ -62,15 +68,23 @@
 
     <div id="product-grid" class="product-grid" th:if="${!productPage.empty}">
         <article class="product-card" th:each="p : ${productPage.content}" th:id="${'product-card-' + p.id}">
-            <div>
-                <div class="muted" th:text="${p.category + ' · ' + p.sku}">Category</div>
-                <h2 style="font-size:1.05rem; margin:0.25rem 0;" th:text="${p.name}">Product Name</h2>
+            <a class="product-media" th:href="@{/products/{id}(id=${p.id})}">
+                <img th:src="${@productImages.urlFor(p.sku)}"
+                     th:alt="${p.name}"
+                     loading="lazy"
+                     onerror="this.src='/images/products/default.svg'">
+            </a>
+            <div class="product-body">
+                <div class="product-category" th:text="${p.category + ' · ' + p.sku}">Category</div>
+                <h2 class="product-title">
+                    <a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}" style="color:inherit;">Product Name</a>
+                </h2>
                 <div class="product-price" th:text="${'₹' + p.price}">₹0.00</div>
-                <span th:if="${p.inStock}" class="badge badge-ok" th:text="${'In stock (' + p.stockQuantity + ')'}">In stock</span>
-                <span th:if="${!p.inStock}" class="badge badge-out">Out of stock</span>
-            </div>
-            <div style="margin-top:0.5rem;">
-                <a class="btn btn-sm" th:id="${'view-product-' + p.id}" th:href="@{/products/{id}(id=${p.id})}">View Details</a>
+                <div class="product-footer">
+                    <span th:if="${p.inStock}" class="badge badge-ok" th:text="${'In stock (' + p.stockQuantity + ')'}">In stock</span>
+                    <span th:if="${!p.inStock}" class="badge badge-out">Out of stock</span>
+                    <a class="btn btn-sm" th:id="${'view-product-' + p.id}" th:href="@{/products/{id}(id=${p.id})}">View</a>
+                </div>
             </div>
         </article>
     </div>

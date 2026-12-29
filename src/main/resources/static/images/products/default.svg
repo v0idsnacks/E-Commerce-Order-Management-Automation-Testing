@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Loom and Leaf Product">
+  <rect width="600" height="450" fill="#ebe3d6"/>
+  <circle cx="300" cy="210" r="96" fill="#e6eae3"/>
+  <rect x="252" y="168" width="96" height="84" rx="14" fill="none" stroke="#3a2f28" stroke-width="4.5"/>
+  <path d="M252 198h96M282 168v30M318 168v30" stroke="#7a8c76" stroke-width="4"/>
+  <text x="300" y="346" text-anchor="middle" fill="#3a2f28" font-family="Georgia, serif" font-size="22" letter-spacing="3">LOOM &amp; LEAF</text>
+</svg>
