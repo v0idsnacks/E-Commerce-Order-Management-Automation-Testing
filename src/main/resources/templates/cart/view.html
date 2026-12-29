@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <h1 id="page-title">Shopping Cart</h1>
+
+    <div th:if="${successMessage}" id="cart-success" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" id="cart-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div id="cart-empty" class="card card-wide" th:if="${cart.items.empty}">
+        <p class="muted">Your cart is empty.</p>
+        <a id="continue-shopping" class="btn" th:href="@{/products}">Browse Products</a>
+    </div>
+
+    <div th:if="${!cart.items.empty}">
+        <table class="table" id="cart-table">
+            <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity (max 10)</th>
+                <th>Line Total</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cart.items}" th:id="${'cart-row-' + item.productId}">
+                <td>
+                    <img class="thumb" th:src="${@productImages.urlFor(item.sku)}" th:alt="${item.productName}"
+                         onerror="this.src='/images/products/default.svg'">
+                    <a th:href="@{/products/{id}(id=${item.productId})}" th:text="${item.productName}" style="font-weight:600;">Name</a>
+                    <div class="muted" style="margin-left:4.3rem;" th:text="${item.sku + ' · Stock: ' + item.availableStock}">SKU</div>
+                </td>
+                <td th:text="${'₹' + item.unitPrice}">₹0.00</td>
+                <td>
+                    <form th:action="@{/cart/items/{id}/update(id=${item.productId})}" method="post"
+                          style="display:flex; gap:0.4rem; align-items:center;">
+                        <input th:id="${'cart-qty-' + item.productId}" name="quantity" type="number"
+                               min="1" max="10" th:value="${item.quantity}" style="width:72px;">
+                        <button th:id="${'cart-update-' + item.productId}" type="submit" class="btn btn-secondary btn-sm">Update</button>
+                    </form>
+                </td>
+                <td th:id="${'cart-line-total-' + item.productId}" th:text="${'₹' + item.lineTotal}">₹0.00</td>
+                <td>
+                    <form th:action="@{/cart/items/{id}/remove(id=${item.productId})}" method="post">
+                        <button th:id="${'cart-remove-' + item.productId}" type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <section class="card card-wide" style="margin-top:1.25rem;" id="coupon-section">
+            <h2 style="font-size:1.1rem;">Discount Coupon</h2>
+            <p class="muted">Apply one coupon per order (10% off, up to ₹500). Try <code>SAVE10</code>.</p>
+
+            <div th:if="${cart.couponCode != null}" style="display:flex; gap:0.75rem; align-items:center;">
+                <span class="badge badge-ok" id="applied-coupon" th:text="${'Applied: ' + cart.couponCode}">Applied</span>
+                <form th:action="@{/cart/coupon/remove}" method="post">
+                    <button id="remove-coupon-btn" type="submit" class="btn btn-secondary btn-sm">Remove Coupon</button>
+                </form>
+            </div>
+
+            <form th:action="@{/cart/coupon}" method="post" id="apply-coupon-form"
+                  style="display:flex; gap:0.5rem; margin-top:0.5rem; max-width:400px;">
+                <input id="coupon-code-input" name="code" type="text" placeholder="Enter coupon code" required>
+                <button id="apply-coupon-btn" type="submit" class="btn">Apply</button>
+            </form>
+        </section>
+
+        <section class="card card-wide" style="margin-top:1.25rem;" id="cart-summary">
+            <h2 style="font-size:1.1rem;">Order Summary</h2>
+            <p>Subtotal: <strong id="cart-subtotal" th:text="${'₹' + cart.subtotal}">₹0.00</strong></p>
+            <p>Discount: <strong id="cart-discount" th:text="${'- ₹' + cart.discountAmount}">- ₹0.00</strong></p>
+            <p>Delivery Fee: <strong id="cart-delivery" th:text="${cart.deliveryFee.compareTo(T(java.math.BigDecimal).ZERO) == 0 ? 'FREE' : '₹' + cart.deliveryFee}">₹0.00</strong>
+                <span class="muted">(Free above ₹2,000, else ₹100)</span>
+            </p>
+            <p style="font-size:1.15rem;">Total: <strong id="cart-total" th:text="${'₹' + cart.totalAmount}">₹0.00</strong></p>
+
+            <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+                <a id="proceed-checkout-btn" class="btn" th:href="@{/checkout}">Proceed to Checkout</a>
+                <form th:action="@{/cart/clear}" method="post">
+                    <button id="clear-cart-btn" type="submit" class="btn btn-secondary">Clear Cart</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wishlist - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <h1 id="page-title">My Wishlist</h1>
+
+    <div th:if="${successMessage}" id="wishlist-success" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" id="wishlist-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div id="wishlist-empty" class="card card-wide" th:if="${items.empty}">
+        <p class="muted">You haven't saved any products yet.</p>
+        <a id="wishlist-browse" class="btn" th:href="@{/products}">Browse Products</a>
+    </div>
+
+    <div class="product-grid" id="wishlist-grid" th:if="${!items.empty}">
+        <article class="product-card" th:each="item : ${items}" th:id="${'wishlist-item-' + item.productId}">
+            <a class="product-media" th:href="@{/products/{id}(id=${item.productId})}">
+                <img th:src="${@productImages.urlFor(item.sku)}"
+                     th:alt="${item.productName}"
+                     loading="lazy"
+                     onerror="this.src='/images/products/default.svg'">
+            </a>
+            <div class="product-body">
+                <div class="product-category" th:text="${item.category + ' · ' + item.sku}">Category</div>
+                <h2 class="product-title">
+                    <a th:href="@{/products/{id}(id=${item.productId})}" th:text="${item.productName}" style="color:inherit;">Name</a>
+                </h2>
+                <div class="product-price" th:text="${'₹' + item.price}">₹0.00</div>
+                <span th:if="${item.inStock}" class="badge badge-ok" style="align-self:flex-start;" th:text="${'In stock (' + item.stockQuantity + ')'}">In stock</span>
+                <span th:if="${!item.inStock}" class="badge badge-out" style="align-self:flex-start;">Out of stock</span>
+                <div style="display:flex; gap:0.5rem; margin-top:auto; padding-top:0.65rem;">
+                    <form th:if="${item.inStock}" th:action="@{/wishlist/{id}/move-to-cart(id=${item.productId})}" method="post">
+                        <button th:id="${'move-to-cart-' + item.productId}" type="submit" class="btn btn-sm">Move to Cart</button>
+                    </form>
+                    <form th:action="@{/wishlist/{id}/remove(id=${item.productId})}" method="post">
+                        <button th:id="${'wishlist-remove-' + item.productId}" type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>
