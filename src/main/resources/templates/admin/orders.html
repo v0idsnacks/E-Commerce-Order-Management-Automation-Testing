@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Orders - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <h1 id="page-title">All Orders</h1>
+
+    <div th:if="${successMessage}" id="admin-orders-success" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" id="admin-orders-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div th:if="${orders.empty}" class="card card-wide">
+        <p class="muted">No orders have been placed yet.</p>
+    </div>
+
+    <table class="table" id="admin-orders-table" th:if="${!orders.empty}">
+        <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Current Status</th>
+            <th>Update Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${orders}" th:id="${'admin-order-row-' + o.id}">
+            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD-XXXX</a></td>
+            <td th:text="${o.customerEmail}">customer@email.com</td>
+            <td th:text="${'₹' + o.totalAmount}">₹0.00</td>
+            <td><span class="badge badge-ok" th:id="${'admin-order-status-' + o.id}" th:text="${o.status}">CONFIRMED</span></td>
+            <td>
+                <form th:action="@{/admin/orders/{id}/status(id=${o.id})}" method="post"
+                      style="display:flex; gap:0.4rem; align-items:center;">
+                    <select th:id="${'status-select-' + o.id}" name="status" style="width:auto;">
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${s.name() == o.status}">STATUS</option>
+                    </select>
+                    <button th:id="${'status-save-' + o.id}" type="submit" class="btn btn-sm">Update</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

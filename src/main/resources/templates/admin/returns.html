@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Returns - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <h1 id="page-title">Returns &amp; Refunds</h1>
+
+    <div th:if="${successMessage}" id="admin-returns-success" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" id="admin-returns-error" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div th:if="${returns.empty}" class="card card-wide">
+        <p class="muted">No return requests yet.</p>
+    </div>
+
+    <table class="table" id="admin-returns-table" th:if="${!returns.empty}">
+        <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Reason</th>
+            <th>Refund Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${returns}" th:id="${'admin-return-row-' + r.id}">
+            <td><a th:href="@{/orders/{id}(id=${r.orderId})}" th:text="${r.orderNumber}">ORD-XXXX</a></td>
+            <td th:text="${r.reason}">Reason</td>
+            <td th:text="${'₹' + r.refundAmount}">₹0.00</td>
+            <td><span class="badge badge-ok" th:id="${'return-status-' + r.id}" th:text="${r.status}">REQUESTED</span></td>
+            <td>
+                <div th:if="${r.status == 'REQUESTED'}" style="display:flex; gap:0.4rem;">
+                    <form th:action="@{/admin/returns/{id}/approve(id=${r.id})}" method="post">
+                        <button th:id="${'approve-return-' + r.id}" type="submit" class="btn btn-sm">Approve &amp; Refund</button>
+                    </form>
+                    <form th:action="@{/admin/returns/{id}/reject(id=${r.id})}" method="post">
+                        <button th:id="${'reject-return-' + r.id}" type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                </div>
+                <span th:if="${r.status != 'REQUESTED'}" class="muted">Processed</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

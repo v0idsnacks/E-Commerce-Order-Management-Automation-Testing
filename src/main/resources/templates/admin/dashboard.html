@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Loom &amp; Leaf</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; margin-bottom:1.25rem;">
+        <div>
+            <span class="hero-eyebrow" style="margin-bottom:0.4rem;">Store Overview</span>
+            <h1 id="page-title" style="margin-bottom:0;">Admin Dashboard</h1>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <a id="dash-manage-products" class="btn btn-secondary btn-sm" th:href="@{/admin/products}">Manage Products</a>
+            <a id="dash-manage-orders" class="btn btn-secondary btn-sm" th:href="@{/admin/orders}">Manage Orders</a>
+            <a id="dash-manage-returns" class="btn btn-sm" th:href="@{/admin/returns}">Review Returns</a>
+        </div>
+    </div>
+
+    <section class="features-row" style="margin-bottom:1.75rem;" id="kpi-grid">
+        <div class="feature-tile">
+            <span class="product-category">Total Revenue</span>
+            <h3 id="kpi-revenue" style="font-size:2rem; margin:0.2rem 0;" th:text="${'₹' + dashboard.sales.totalRevenue}">₹0.00</h3>
+            <span class="muted" th:text="${dashboard.sales.revenueOrders + ' revenue orders'}">0 orders</span>
+        </div>
+        <div class="feature-tile">
+            <span class="product-category">Total Orders</span>
+            <h3 id="kpi-orders" style="font-size:2rem; margin:0.2rem 0;" th:text="${dashboard.sales.totalOrders}">0</h3>
+            <span class="muted" th:text="${'Discounts: ₹' + dashboard.sales.totalDiscounts}">Discounts: ₹0.00</span>
+        </div>
+        <div class="feature-tile">
+            <span class="product-category">Inventory Alerts</span>
+            <h3 id="kpi-low-stock" style="font-size:2rem; margin:0.2rem 0;"
+                th:text="${dashboard.lowStockCount + dashboard.outOfStockCount}">0</h3>
+            <span class="muted" th:text="${dashboard.outOfStockCount + ' out of stock · ' + dashboard.lowStockCount + ' low'}">0 out</span>
+        </div>
+        <div class="feature-tile">
+            <span class="product-category">Pending Returns</span>
+            <h3 id="kpi-pending-returns" style="font-size:2rem; margin:0.2rem 0;" th:text="${dashboard.pendingReturnsCount}">0</h3>
+            <span class="muted" th:text="${'Delivery fees: ₹' + dashboard.sales.totalDeliveryFees}">Delivery: ₹0.00</span>
+        </div>
+    </section>
+
+    <section class="card card-wide" id="orders-by-status-section">
+        <h2>Orders by Status</h2>
+        <table class="table" id="orders-by-status-table">
+            <thead>
+            <tr>
+                <th>Status</th>
+                <th>Count</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${dashboard.sales.ordersByStatus}">
+                <td th:text="${entry.key}">STATUS</td>
+                <td><strong th:id="${'status-count-' + entry.key}" th:text="${entry.value}">0</strong></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card card-wide" id="inventory-alert-section">
+        <h2>Low-Stock &amp; Out-of-Stock Inventory (&le; 10 units)</h2>
+        <p class="muted" th:if="${dashboard.attentionInventory.empty}">All active products have healthy stock levels.</p>
+        <table class="table" th:if="${!dashboard.attentionInventory.empty}" id="inventory-alert-table">
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>State</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${dashboard.attentionInventory}" th:id="${'inv-alert-' + item.sku}">
+                <td th:text="${item.sku}">SKU</td>
+                <td th:text="${item.name}">Name</td>
+                <td th:text="${item.category}">Category</td>
+                <td th:text="${'₹' + item.price}">₹0.00</td>
+                <td><strong th:text="${item.stockQuantity}">0</strong></td>
+                <td>
+                    <span th:if="${item.stockState == 'OUT_OF_STOCK'}" class="badge badge-out">OUT OF STOCK</span>
+                    <span th:if="${item.stockState == 'LOW_STOCK'}" class="badge"
+                          style="background:var(--warning-bg); color:var(--warning-text);">LOW STOCK</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
